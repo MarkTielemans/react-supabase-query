@@ -1,0 +1,1 @@
+export { getPaged } from "./getPaged";
