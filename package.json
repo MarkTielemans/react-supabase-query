@@ -1,6 +1,6 @@
 {
   "name": "react-supabase-query",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "Typed, paged and filtered search on Supabase using GraphQL.",
   "author": "Mark Tielemans",
