@@ -1,5 +1,8 @@
 ## supabase-query
 
+[![Build](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/build.yml)
+[![Tests](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/test.yml)
+
 A tiny helper to query your Supabase GraphQL API using a single function: `getPaged`. It generates a schema-aware selection set at build-time, then performs paged, sortable, filterable queries at runtime.
 
 ### Step-by-step (Next.js + Supabase)
