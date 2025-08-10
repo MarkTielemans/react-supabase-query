@@ -1,8 +1,13 @@
 {
-  "name": "supabase-query",
+  "name": "react-supabase-query",
   "version": "1.0.0",
   "type": "module",
-  "description": "Typed, paginated GraphQL queries for Supabase with generated selection sets.",
+  "description": "Typed, paged and filtered search on Supabase using GraphQL.",
+  "author": "Mark Tielemans",
+  "homepage": "https://github.com/MarkTielemans/react-supabase-query#readme",
+  "bugs": { "url": "https://github.com/MarkTielemans/react-supabase-query/issues" },
+  "engines": { "node": ">=18" },
+  "sideEffects": false,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
@@ -16,7 +21,7 @@
   },
   "scripts": {
     "build": "tsc",
-    "generate-meta": "tsx scripts/generateTableMeta.ts",
+    "generate-meta": "tsx src/cli.ts generate --out src/generated/tableMeta.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
@@ -27,10 +32,9 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/your/repo.git"
+    "url": "git+https://github.com/MarkTielemans/react-supabase-query"
   },
-  "license": "MIT",
-  "author": "",
+  "license": "LGPL-3.0-only",
   "keywords": [
     "supabase",
     "graphql",

@@ -1,4 +1,3 @@
 node_modules
 dist
-src/generated/tableMeta.ts
 .env.local
