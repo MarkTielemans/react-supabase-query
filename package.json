@@ -1,12 +1,16 @@
 {
   "name": "react-supabase-query",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "type": "module",
   "description": "Typed, paged and filtered search on Supabase using GraphQL.",
   "author": "Mark Tielemans",
   "homepage": "https://github.com/MarkTielemans/react-supabase-query#readme",
-  "bugs": { "url": "https://github.com/MarkTielemans/react-supabase-query/issues" },
-  "engines": { "node": ">=18" },
+  "bugs": {
+    "url": "https://github.com/MarkTielemans/react-supabase-query/issues"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "sideEffects": false,
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
