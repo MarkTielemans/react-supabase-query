@@ -23,11 +23,16 @@ describe("buildSelectionSet", () => {
     },
     users: {
       scalars: ["id", "name"],
-      objects: {},
+      objects: { team: "teams" },
       lists: {}
     },
     comments: {
       scalars: ["id", "body"],
+      objects: {},
+      lists: {}
+    },
+    teams: {
+      scalars: ["id", "name"],
       objects: {},
       lists: {}
     }
@@ -49,6 +54,13 @@ describe("buildSelectionSet", () => {
     const sel = buildSelectionSet("posts", true, 1, meta);
     expect(sel).toContain("comments { id\nbody }");
     expect(sel).toContain("author { id\nname }");
+  });
+
+  it("applies whitelist at deeper levels", () => {
+    const sel = buildSelectionSet("posts", ["author", "team"], 2, meta);
+    expect(sel).toContain("author {");
+    expect(sel).toContain("team {");
+    expect(sel).not.toContain("comments {");
   });
 });
 

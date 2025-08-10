@@ -55,7 +55,10 @@ const result = await getPaged(
     sort: "created_at",
     desc: true,
     includeCount: true,
-    // join related objects: true for all, ["author", "comments"] for specific, depth controls nesting
+    // join related objects:
+    // - true: include all relations up to joinDepth
+    // - ["author", "comments"]: whitelist applied at every depth
+    // joinDepth: maximum nesting depth to traverse
     join: ["author", "comments"],
     joinDepth: 2
   }
@@ -71,6 +74,7 @@ const result = await getPaged(
 - Generator uses the service key; runtime uses the anon key.
 - If generation env vars are missing, a stub is written so builds still pass; at runtime you'll get an error for unknown tables.
 - Re-run `npm run generate-meta` whenever your DB schema changes.
+- Joins: When `join` is an array, it is a whitelist of relation field names applied at every depth; `joinDepth` limits how far the recursion goes.
 
 ### Troubleshooting
 
