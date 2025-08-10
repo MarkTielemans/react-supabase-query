@@ -16,12 +16,14 @@ npm install supabase-query
 - `SUPABASE_SERVICE_KEY` (generator only)
 - `SUPABASE_ANON_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`) (runtime only)
 
-3) Generate metadata (runs automatically on build)
+3) Generate metadata
 
 ```bash
+# Using the package CLI
+npx supabase-query generate --out src/generated/tableMeta.ts
+
+# or using local script (equivalent)
 npm run generate-meta
-# or just build (runs generate-meta first)
-npm run build
 ```
 
 This creates `src/generated/tableMeta.ts` from your Supabase GraphQL schema. Re-run whenever your schema changes.
@@ -29,7 +31,9 @@ This creates `src/generated/tableMeta.ts` from your Supabase GraphQL schema. Re-
 4) Use in React/TS
 
 ```ts
-import { getPaged } from "supabase-query";
+import { createSupabaseQuery } from "supabase-query";
+import { tableMeta } from "./generated/tableMeta";
+const { getPaged } = createSupabaseQuery({ tableMeta });
 
 // accessToken: the user's JWT (e.g., from Supabase Auth session)
 const result = await getPaged(
@@ -103,7 +107,9 @@ npm run build
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
-import { getPaged } from "supabase-query";
+  import { createSupabaseQuery } from "supabase-query";
+  import { tableMeta } from "./generated/tableMeta";
+  const { getPaged } = createSupabaseQuery({ tableMeta });
 
 export async function GET() {
   const cookieStore = cookies();
@@ -136,7 +142,10 @@ export async function GET() {
 "use client";
 import { useEffect, useState } from "react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-import { getPaged } from "supabase-query";
+import { createSupabaseQuery } from "supabase-query";
+import { tableMeta } from "./generated/tableMeta";
+
+const { getPaged } = createSupabaseQuery({ tableMeta });
 
 export default function Posts() {
   const [rows, setRows] = useState<any[]>([]);

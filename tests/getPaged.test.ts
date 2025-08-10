@@ -1,30 +1,30 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { getPaged } from "../src/getPaged";
+import { createSupabaseQuery } from "../src/createSupabaseQuery";
+// Provide a test-scope tableMeta via mocks below
 
-// Mock the generated table metadata
-vi.mock("../src/generated/tableMeta", () => ({
-  tableMeta: {
-    posts: {
-      scalars: ["id", "title", "content"],
-      objects: { author: "users" },
-      lists: { comments: "comments" }
-    },
-    users: {
-      scalars: ["id", "name", "email"],
-      objects: {},
-      lists: { posts: "posts" }
-    },
-    comments: {
-      scalars: ["id", "body"],
-      objects: {},
-      lists: {}
-    }
+const tableMeta = {
+  posts: {
+    scalars: ["id", "title", "content"],
+    objects: { author: "users" },
+    lists: { comments: "comments" }
+  },
+  users: {
+    scalars: ["id", "name", "email"],
+    objects: {},
+    lists: { posts: "posts" }
+  },
+  comments: {
+    scalars: ["id", "body"],
+    objects: {},
+    lists: {}
   }
-}));
+} as const;
 
 // Mock fetch globally
 const mockFetch = vi.fn();
 global.fetch = mockFetch;
+
+let getPaged: any;
 
 describe("getPaged", () => {
   const originalEnv = process.env;
@@ -36,6 +36,7 @@ describe("getPaged", () => {
       SUPABASE_URL: "https://test.supabase.co",
       SUPABASE_ANON_KEY: "test-anon-key"
     };
+    ({ getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any }));
   });
 
   afterEach(() => {
@@ -43,6 +44,7 @@ describe("getPaged", () => {
   });
 
   it("makes successful request with basic parameters", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     const mockResponse = {
       data: {
         posts: [
@@ -74,6 +76,7 @@ describe("getPaged", () => {
   });
 
   it("handles request with filters and options", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     const mockResponse = {
       data: {
         posts: [{ id: 1, title: "Filtered Post" }],
@@ -166,6 +169,7 @@ describe("getPaged", () => {
   });
 
   it("uses NEXT_PUBLIC environment variables when available", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     process.env = {
       ...originalEnv,
       NEXT_PUBLIC_SUPABASE_URL: "https://nextjs.supabase.co",
@@ -189,6 +193,7 @@ describe("getPaged", () => {
   });
 
   it("throws error when SUPABASE_URL is missing", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     delete process.env.SUPABASE_URL;
     delete process.env.NEXT_PUBLIC_SUPABASE_URL;
 
@@ -197,6 +202,7 @@ describe("getPaged", () => {
   });
 
   it("throws error when SUPABASE_ANON_KEY is missing", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     delete process.env.SUPABASE_ANON_KEY;
     delete process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -205,6 +211,7 @@ describe("getPaged", () => {
   });
 
   it("handles GraphQL errors from response", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     const errorResponse = {
       data: null,
       errors: [
@@ -222,6 +229,7 @@ describe("getPaged", () => {
   });
 
   it("handles network errors", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     mockFetch.mockRejectedValueOnce(new Error("Network error"));
 
     await expect(getPaged("token", "posts"))
@@ -229,6 +237,7 @@ describe("getPaged", () => {
   });
 
   it("handles malformed JSON response", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     mockFetch.mockResolvedValueOnce({
       json: () => Promise.reject(new Error("Invalid JSON"))
     });
@@ -238,6 +247,7 @@ describe("getPaged", () => {
   });
 
   it("uses default options when not provided", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     mockFetch.mockResolvedValueOnce({
       json: () => Promise.resolve({ data: { posts: [] } })
     });
@@ -254,6 +264,7 @@ describe("getPaged", () => {
   });
 
   it("handles empty filters object", async () => {
+    const { getPaged } = createSupabaseQuery({ tableMeta: tableMeta as any });
     mockFetch.mockResolvedValueOnce({
       json: () => Promise.resolve({ data: { posts: [] } })
     });

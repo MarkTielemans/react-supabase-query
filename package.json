@@ -2,14 +2,42 @@
   "name": "supabase-query",
   "version": "1.0.0",
   "type": "module",
+  "description": "Typed, paginated GraphQL queries for Supabase with generated selection sets.",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": "./dist/index.js",
+      "types": "./dist/index.d.ts"
+    }
+  },
+  "bin": {
+    "supabase-query": "./dist/cli.js"
+  },
   "scripts": {
-    "build": "npm run generate-meta && tsc",
+    "build": "tsc",
     "generate-meta": "tsx scripts/generateTableMeta.ts",
     "test": "vitest run",
     "test:watch": "vitest"
   },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your/repo.git"
+  },
+  "license": "MIT",
+  "author": "",
+  "keywords": [
+    "supabase",
+    "graphql",
+    "pagination",
+    "query",
+    "nextjs"
+  ],
   "devDependencies": {
     "@types/node": "^20.0.0",
     "vitest": "^2.0.0",
