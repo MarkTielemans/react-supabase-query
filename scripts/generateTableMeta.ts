@@ -1,5 +1,6 @@
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { computeTableMeta } from "../src/lib/meta.js";
 
 const SUPABASE_URL = process.env.SUPABASE_URL;
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
@@ -76,31 +77,7 @@ async function main() {
     return;
   }
 
-  const meta: Record<string, { scalars: string[]; objects: Record<string, string>; lists: Record<string, string> }> = {};
-
-  for (const type of types) {
-    if (!type.fields) continue;
-    if (!/^[a-z0-9_]+$/.test(type.name)) continue;
-
-    const scalars: string[] = [];
-    const objects: Record<string, string> = {};
-    const lists: Record<string, string> = {};
-
-    for (const field of type.fields) {
-      const { kind, name } = unwrapType(field.type);
-
-      if (kind === "SCALAR" || name === "timestamptz" || name === "uuid") {
-        scalars.push(field.name);
-      } else if (kind === "OBJECT") {
-        objects[field.name] = name!;
-      } else if (kind === "LIST") {
-        const inner = unwrapType(field.type.ofType);
-        if (inner.kind === "OBJECT") lists[field.name] = inner.name!;
-      }
-    }
-
-    meta[type.name] = { scalars, objects, lists };
-  }
+  const meta = computeTableMeta(types);
 
   fs.mkdirSync(outDir, { recursive: true });
   fs.writeFileSync(

@@ -1,6 +1,13 @@
 import { tableMeta } from "./generated/tableMeta";
+import {
+  buildWhereString,
+  buildSelectionSet,
+  buildDataQuery,
+  buildCountQuery,
+  buildFullQuery,
+  type TableMetaEntry
+} from "./lib/builders";
 
-type TableMetaEntry = { scalars: string[]; objects: Record<string, string>; lists: Record<string, string> };
 const typedTableMeta = tableMeta as unknown as Record<string, TableMetaEntry>;
 type TableMeta = typeof typedTableMeta;
 
@@ -30,78 +37,23 @@ export async function getPaged<
     joinDepth = 1
   } = options;
 
-  const whereString = Object.entries(filters)
-    .map(([col, val]) => {
-      if (val && typeof val === "object" && 'op' in (val as any)) {
-        const v = val as { op: string; value: unknown };
-        return `${col}: { ${v.op}: ${JSON.stringify(v.value)} }`;
-      }
-      if (typeof val === "string" && (val as string).includes("%")) {
-        return `${col}: { ilike: ${JSON.stringify(val as string)} }`;
-      }
-      return `${col}: { eq: ${JSON.stringify(val)} }`;
-    })
-    .join(", ");
+  const whereString = buildWhereString(filters);
 
-  function buildFields(t: string, depth: number): string {
-    const meta = typedTableMeta[t];
-    if (!meta) {
-      throw new Error(`Unknown table '${t}'. Did you run the generate-meta script?`);
-    }
-    const scalars = meta.scalars.join("\n");
+  const selectionSet = buildSelectionSet(String(table), join, joinDepth, typedTableMeta);
 
-    if (!join || depth >= joinDepth) return scalars;
+  const dataQuery = buildDataQuery(
+    String(table),
+    whereString,
+    sort,
+    desc,
+    pageSize,
+    page,
+    selectionSet
+  );
 
-    let objJoins = "";
-    if (join === true) {
-      for (const [field, relTable] of Object.entries(meta.objects)) {
-        objJoins += `\n${field} { ${buildFields(relTable, depth + 1)} }`;
-      }
-      for (const [field, relTable] of Object.entries(meta.lists)) {
-        objJoins += `\n${field} { ${buildFields(relTable, depth + 1)} }`;
-      }
-    } else if (Array.isArray(join)) {
-      for (const field of join) {
-        if (meta.objects[field]) {
-          objJoins += `\n${field} { ${buildFields(meta.objects[field], depth + 1)} }`;
-        }
-        if (meta.lists[field]) {
-          objJoins += `\n${field} { ${buildFields(meta.lists[field], depth + 1)} }`;
-        }
-      }
-    }
+  const countQuery = buildCountQuery(String(table), whereString, includeCount);
 
-    return `${scalars}${objJoins}`;
-  }
-
-  const whereClause = whereString ? `where: { ${whereString} }` : "";
-
-  const dataQuery = `
-    ${String(table)}(
-      ${whereClause}
-      orderBy: { ${sort}: ${desc ? "DescNullsLast" : "AscNullsLast"} }
-      limit: ${pageSize}
-      offset: ${(page - 1) * pageSize}
-    ) {
-      ${buildFields(String(table), 0)}
-    }
-  `;
-
-  const aggregateArgs = whereString ? `(where: { ${whereString} })` : "";
-  const countQuery = includeCount
-    ? `
-      ${String(table)}_aggregate${aggregateArgs} {
-        aggregate { count }
-      }
-    `
-    : "";
-
-  const query = `
-    query {
-      ${dataQuery}
-      ${countQuery}
-    }
-  `;
+  const query = buildFullQuery(dataQuery, countQuery);
 
   const SUPABASE_URL =
     process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL || "";

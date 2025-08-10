@@ -2,7 +2,7 @@
 
 A tiny helper to query your Supabase GraphQL API using a single function: `getPaged`. It generates a schema-aware selection set at build-time, then performs paged, sortable, filterable queries at runtime.
 
-### Step-by-step (React + Supabase)
+### Step-by-step (Next.js + Supabase)
 
 1) Install
 
@@ -12,13 +12,9 @@ npm install supabase-query
 
 2) Set environment variables
 
-- Build-time (for code generation)
-  - `SUPABASE_URL`
-  - `SUPABASE_SERVICE_KEY` (service role key)
-
-- Runtime (in the app)
-  - Browser/CSR: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
-  - SSR/Node: `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+- `SUPABASE_URL` (or `NEXT_PUBLIC_SUPABASE_URL`)
+- `SUPABASE_SERVICE_KEY` (generator only)
+- `SUPABASE_ANON_KEY` (or `NEXT_PUBLIC_SUPABASE_ANON_KEY`) (runtime only)
 
 3) Generate metadata (runs automatically on build)
 
@@ -68,13 +64,14 @@ const result = await getPaged(
 ### Notes
 
 - GraphQL must be enabled in your Supabase project. The generator hits `SUPABASE_URL/graphql/v1`.
+- Generator uses the service key; runtime uses the anon key.
 - If generation env vars are missing, a stub is written so builds still pass; at runtime you'll get an error for unknown tables.
 - Re-run `npm run generate-meta` whenever your DB schema changes.
 
 ### Troubleshooting
 
 - Unknown table error: Re-run `npm run generate-meta` with valid `SUPABASE_URL` and `SUPABASE_SERVICE_KEY`.
-- Missing env error at runtime: Ensure `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` (or Node variants) are set.
+- Missing env error at runtime: Ensure URL and ANON key are set.
 - Empty results but joins expected: Check `join` array names and increase `joinDepth` if needed.
 
 ### Next.js setup
@@ -82,13 +79,13 @@ const result = await getPaged(
 1) Env in `.env.local`
 
 ```env
-# Runtime (browser)
-NEXT_PUBLIC_SUPABASE_URL=...
-NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+# Build-time (generator)
+SUPABASE_URL or NEXT_PUBLIC_SUPABASE_URL
+SUPABASE_SERVICE_KEY
 
-# Build-time generation (server)
-SUPABASE_URL=...
-SUPABASE_SERVICE_KEY=...
+# Runtime (client/server)
+SUPABASE_URL (ssr) or NEXT_PUBLIC_SUPABASE_URL (public)
+SUPABASE_ANON_KEY (ssr) or NEXT_PUBLIC_SUPABASE_ANON_KEY (public)
 ```
 
 2) Generate metadata
@@ -111,8 +108,8 @@ import { getPaged } from "supabase-query";
 export async function GET() {
   const cookieStore = cookies();
   const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    process.env.SUPABASE_URL!,
+    process.env.SUPABASE_ANON_KEY!,
     { cookies: () => cookieStore }
   );
 
