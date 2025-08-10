@@ -21,7 +21,7 @@
     }
   },
   "bin": {
-    "supabase-query": "./dist/cli.js"
+    "react-supabase-query": "./dist/cli.js"
   },
   "scripts": {
     "build": "tsc",
@@ -40,11 +40,13 @@
   },
   "license": "LGPL-3.0-only",
   "keywords": [
-    "supabase",
-    "graphql",
+    "React",
+    "Supabase",
+    "GraphQL",
     "pagination",
     "query",
-    "nextjs"
+    "NextJS",
+    "Postgres"
   ],
   "devDependencies": {
     "@types/node": "^20.0.0",

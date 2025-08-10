@@ -1,4 +1,4 @@
-## supabase-query
+## react-supabase-query
 
 [![Build](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/build.yml)
 [![Tests](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/MarkTielemans/react-supabase-query/actions/workflows/test.yml)
@@ -10,7 +10,7 @@ A tiny helper to query your Supabase GraphQL API using a single function: `getPa
 1) Install
 
 ```bash
-npm install supabase-query
+npm install react-supabase-query
 ```
 
 2) Set environment variables
@@ -23,7 +23,7 @@ npm install supabase-query
 
 ```bash
 # Using the package CLI
-npx supabase-query generate --out src/generated/tableMeta.ts
+npx react-supabase-query generate --out src/generated/tableMeta.ts
 
 # or using local script (equivalent)
 npm run generate-meta
@@ -34,7 +34,7 @@ This creates `src/generated/tableMeta.ts` from your Supabase GraphQL schema. Re-
 4) Use in React/TS
 
 ```ts
-import { createSupabaseQuery } from "supabase-query";
+import { createSupabaseQuery } from "react-supabase-query";
 import { tableMeta } from "./generated/tableMeta";
 const { getPaged } = createSupabaseQuery({ tableMeta });
 
@@ -73,7 +73,11 @@ const result = await getPaged(
 
 ### Notes
 
-- GraphQL must be enabled in your Supabase project. The generator hits `SUPABASE_URL/graphql/v1`.
+- GraphQL must be enabled in your Supabase project. The generator hits `SUPABASE_URL/graphql/v1`. Ensure the `pg_graphql` extension is installed in your database. In the Supabase SQL editor:
+  ```sql
+  create extension if not exists pg_graphql;
+  ```
+  Or via the Dashboard: Project Settings → API → GraphQL.
 - Generator uses the service key; runtime uses the anon key.
 - If generation env vars are missing, a stub is written so builds still pass; at runtime you'll get an error for unknown tables.
 - Re-run `npm run generate-meta` whenever your DB schema changes.
@@ -114,7 +118,7 @@ npm run build
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
-  import { createSupabaseQuery } from "supabase-query";
+  import { createSupabaseQuery } from "react-supabase-query";
   import { tableMeta } from "./generated/tableMeta";
   const { getPaged } = createSupabaseQuery({ tableMeta });
 
@@ -149,7 +153,7 @@ export async function GET() {
 "use client";
 import { useEffect, useState } from "react";
 import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
-import { createSupabaseQuery } from "supabase-query";
+import { createSupabaseQuery } from "react-supabase-query";
 import { tableMeta } from "./generated/tableMeta";
 
 const { getPaged } = createSupabaseQuery({ tableMeta });

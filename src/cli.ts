@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { computeTableMeta, type GraphQLType } from "./lib/meta";
+import { computeTableMeta, type GraphQLType } from "./lib/meta.js";
 
 async function fetchSchema(supabaseUrl: string, serviceKey: string): Promise<GraphQLType[]> {
   const res = await fetch(`${supabaseUrl}/graphql/v1`, {
@@ -54,7 +54,7 @@ async function main() {
   const cmd = argv[0] ?? "generate";
 
   if (cmd !== "generate") {
-    console.error(`Unknown command '${cmd}'. Try: supabase-query generate`);
+    console.error(`Unknown command '${cmd}'. Try: react-supabase-query generate`);
     process.exit(1);
   }
 
