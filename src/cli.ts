@@ -49,6 +49,25 @@ function ensureDirForFile(filePath: string) {
   fs.mkdirSync(dir, { recursive: true });
 }
 
+function readEnvFile(filePath: string): Record<string, string> | null {
+  if (!fs.existsSync(filePath)) return null;
+  const content = fs.readFileSync(filePath, "utf8");
+  const vars: Record<string, string> = {};
+  for (const rawLine of content.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line || line.startsWith("#")) continue;
+    const eq = line.indexOf("=");
+    if (eq === -1) continue;
+    const key = line.slice(0, eq).trim();
+    let value = line.slice(eq + 1).trim();
+    if ((value.startsWith('"') && value.endsWith('"')) || (value.startsWith("'") && value.endsWith("'"))) {
+      value = value.slice(1, -1);
+    }
+    vars[key] = value;
+  }
+  return vars;
+}
+
 async function main() {
   const argv = process.argv.slice(2);
   const cmd = argv[0] ?? "generate";
@@ -66,8 +85,12 @@ async function main() {
   }
 
   const outPath = path.resolve(process.cwd(), outRel);
-  const SUPABASE_URL = process.env.SUPABASE_URL;
-  const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY;
+  const cwd = process.cwd();
+  const envLocal = readEnvFile(path.resolve(cwd, ".env.local")) || {};
+  const envDefault = readEnvFile(path.resolve(cwd, ".env")) || {};
+
+  const SUPABASE_URL = process.env.SUPABASE_URL || envLocal.SUPABASE_URL || envDefault.SUPABASE_URL;
+  const SERVICE_KEY = process.env.SUPABASE_SERVICE_KEY || envLocal.SUPABASE_SERVICE_KEY || envDefault.SUPABASE_SERVICE_KEY;
 
   if (!SUPABASE_URL || !SERVICE_KEY) {
     console.warn("⚠️ SUPABASE_URL or SUPABASE_SERVICE_KEY not set. Writing stub tableMeta.");

@@ -27,6 +27,8 @@ describe("CLI", () => {
     const res = runCli(["generate", "--out", out], {
       SUPABASE_URL: "",
       SUPABASE_SERVICE_KEY: "",
+      // Ensure .env.local isn't picked up for this test
+      NODE_ENV: "test"
     }, tmp);
 
     expect(res.status).toBe(0);
@@ -36,7 +38,7 @@ describe("CLI", () => {
   });
 
   it("exits with error on unknown command", () => {
-    const res = runCli(["unknown-cmd"], {}, process.cwd());
+    const res = runCli(["unknown-cmd"], { NODE_ENV: "test" }, process.cwd());
     expect(res.status).not.toBe(0);
     expect(res.stderr || res.stdout).toMatch(/Unknown command/);
   });

@@ -116,11 +116,11 @@ npm run build
 ```ts
 // app/api/posts/route.ts (Route Handler example)
 import { NextResponse } from "next/server";
-import { createServerClient } from "@supabase/auth-helpers-nextjs";
 import { cookies } from "next/headers";
-  import { createSupabaseQuery } from "react-supabase-query";
-  import { tableMeta } from "./generated/tableMeta";
-  const { getPaged } = createSupabaseQuery({ tableMeta });
+import { createServerClient } from "@supabase/ssr";
+import { createSupabaseQuery } from "react-supabase-query";
+import { tableMeta } from "./generated/tableMeta";
+const { getPaged } = createSupabaseQuery({ tableMeta });
 
 export async function GET() {
   const cookieStore = cookies();
@@ -152,7 +152,7 @@ export async function GET() {
 ```ts
 "use client";
 import { useEffect, useState } from "react";
-import { createClientComponentClient } from "@supabase/auth-helpers-nextjs";
+import { createBrowserClient } from "@supabase/ssr";
 import { createSupabaseQuery } from "react-supabase-query";
 import { tableMeta } from "./generated/tableMeta";
 
@@ -160,7 +160,10 @@ const { getPaged } = createSupabaseQuery({ tableMeta });
 
 export default function Posts() {
   const [rows, setRows] = useState<any[]>([]);
-  const supabase = createClientComponentClient();
+  const supabase = createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+  );
 
   useEffect(() => {
     async function load() {
